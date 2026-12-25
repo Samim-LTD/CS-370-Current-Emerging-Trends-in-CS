@@ -1,3 +1,32 @@
+# Treasure Maze
+
+I trained a deep Q-learning agent to reach a treasure from any open starting cell in an 8 × 8 maze. The key question was how to tell when it had learned more than a few easy routes.
+
+[Explore the notebook](Samim_Fnu_ProjectTwo.ipynb) · [See the maze and final route](https://samimdawood.dev/projects/treasure-maze/)
+
+## How I tested the agent
+
+The saved run stopped at **epoch 229**. To finish, the agent had to win 32 games in a row and then reach the goal from every starting cell in `qmaze.free_cells`. During that second check, it always chose the move with the highest predicted value. The result covers one fixed maze. Performance on new layouts remains untested.
+
+## Inside the training loop
+
+I implemented `qtrain` in the CS 370 starter notebook. The course supplied `TreasureMaze` for the environment and `GameExperience` for experience replay.
+
+1. Start each game at a random free cell. Choose a random legal move with probability `epsilon`, otherwise use the network's prediction.
+2. Store the previous state, action, reward, next state and game status. The saved run used a replay capacity of 512 transitions and requested 32 samples per update.
+3. Fit the Keras network, track the rolling win rate and reduce exploration from 10% to 5% once that rate exceeds 90%. Run `completion_check` after a full winning streak.
+
+## Inspect or rerun
+
+Open the notebook on GitHub to inspect the training log and plots. To rerun it, place the course files `TreasureMaze.py` and `GameExperience.py` next to the notebook. They are separate course materials. Use a Jupyter environment with NumPy, Matplotlib and the legacy Keras imports shown in the first code cell. The saved run used Python 3.7.4 and a TensorFlow backend.
+
+The training cell passes `epochs=1000`, but `qtrain` reads `n_epoch` and defaults to 15,000. To cap a new run at 1,000 games, use this call in that cell.
+
+```python
+model = build_model(maze)
+qtrain(model, maze, n_epoch=1000, max_memory=8 * maze.size, data_size=32)
+```
+
 ## Reflection
 
 ### Project Overview and My Contributions
